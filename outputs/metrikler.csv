@@ -1,0 +1,4 @@
+model,accuracy,precision,recall,f1,TN,FP,FN,TP
+Hep normal,0.99,0.0,0.0,0.0,4950,0,50,0
+Standart,0.9934,0.869565,0.4,0.547945,4947,3,30,20
+Dengeli,0.917,0.098901,0.9,0.178218,4540,410,5,45
