@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doğruluk tuzağı • 5.000 işlem</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#132d3a;--muted:#46606b;--yes:#087863;--bad:#ad3e26;--line:#cbd8d9;--bg:#f6f7f3}
+body{margin:0;background:var(--bg);font:16px/1.4 'Segoe UI',Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{width:min(1150px,94vw);margin:0 auto;padding:24px 0}header,.row,.key,.scale{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:14px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:14px}
+header b{font-size:17px;letter-spacing:.5px}header b:before{content:"";width:.8em;height:.8em;display:inline-block;background:var(--yes);box-shadow:5px -4px #f7bc60;margin-right:13px}
+h1{font-size:clamp(30px,3vw,48px);letter-spacing:-1.4px;line-height:1.1;margin:25px 0 8px}
+p{margin:0;color:var(--muted)}h2{font-size:19px;margin:0 0 10px}
+button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:white;padding:10px 17px;font:600 15px 'Segoe UI',sans-serif;color:inherit}
+button:hover{border-color:var(--yes);background:#edf7f3}
+button:focus-visible,input:focus-visible{outline:3px solid #0067b5;outline-offset:4px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:21px 0}
+#reset{margin-left:auto;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section{background:white;border:1px solid var(--line);padding:24px 30px;border-radius:12px}
+.big{font-size:52px;line-height:1;font-weight:700;letter-spacing:-1.8px;color:var(--yes)}.big span{font-size:24px;color:var(--muted);font-weight:500}
+#dots{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(5px,1vw,15px);justify-items:center;margin:22px 0}
+#dots i{display:grid;place-items:center;width:clamp(19px,2.2vw,32px);aspect-ratio:1;border-radius:50%;font:700 18px Arial;background:#caeee6;color:#075849}
+#dots .miss{background:#ffe3d9;color:var(--bad)}
+.key{justify-content:start;gap:25px;font-weight:600;font-size:15px}.key span:first-child{color:var(--yes)}.key span:last-child{color:var(--bad)}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:16px}th{font-weight:600;font-size:14px;color:var(--muted);padding:5px 0}
+tbody th{text-align:left}td{padding:8px 4px;background:#e2f4ee;border:3px solid #fff;color:#085b4f;font-size:24px;font-weight:700;width:32%}td small{display:block;font-size:12px;font-weight:600}
+.wrong{color:var(--bad);background:#ffeee7}
+#readout{margin-top:14px;color:var(--ink);font-size:16px;min-height:46px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:14px;padding-top:14px;gap:8px}
+.metrics span{font-size:14px;color:var(--muted)}.metrics b{display:block;font-size:clamp(18px,1.6vw,24px);color:var(--ink)}
+.tune{margin-top:18px;background:var(--ink);color:white;padding:18px 30px;border-radius:12px;display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:center}
+.tune p{font-size:15px;color:#d8e9ea}.tune b{font-size:19px}.scale{font-size:14px}
+input{width:100%;accent-color:#74e6bc;cursor:pointer;margin:10px 0}
+output{font-size:23px;font-weight:700;color:#89efcc}.tune button{padding:4px 12px;font-size:14px;background:transparent;border-color:#658086}.tune button:hover{background:#325564}
+footer{padding-top:13px;font-size:13px;color:var(--muted)}footer b{color:var(--ink)}
+@media(max-width:850px){.grid,.tune{grid-template-columns:1fr;gap:13px}section,.tune{padding:20px}.key{gap:10px;justify-content:space-between}#dots{gap:10px 5px}#dots i{width:min(6vw,32px)}nav button{padding:9px}header{flex-wrap:wrap}#reset{margin:0}.metrics b{font-size:16px}.metrics span{font-size:12px}td small{font-size:11px}}
+@media(max-height:790px) and (min-width:851px){main{padding:12px 0}header{padding-bottom:8px}h1{font-size:34px;margin:14px 0 5px}nav{margin:13px 0}section{padding:14px 24px}.big{font-size:42px}#dots{gap:9px;margin:15px 0}#dots i{width:28px}td{padding:4px 2px}#readout{margin-top:8px}.metrics{padding-top:8px;margin-top:7px}.tune{margin-top:12px;padding:10px 24px}footer{padding-top:6px}}
+</style></head>
+<body><main>
+<header><b>DOĞRULUK TUZAĞI</b><span>BGP 215(3) &nbsp; / &nbsp; Deney 11 &nbsp; · &nbsp; Sentetik veri</span></header>
+<h1>50 sahte işlemin kaçı yakalandı?</h1>
+<p>5.000 test işleminin 4.950’si normal. Üç modeli aynı işlemler üzerinde karşılaştır.</p>
+<nav aria-label="Model seçimi">
+<button data-model="0">Hep normal</button>
+<button data-model="1">Standart lojistik regresyon</button>
+<button data-model="2">Dengeli lojistik regresyon</button>
+<button id="reset">Başa dön</button></nav>
+<div class="grid">
+<section>
+<div class="row"><h2>Yakalanan sahte işlemler</h2><div class="big"><strong id="caught"></strong><span> / 50</span></div></div>
+<div id="dots" aria-hidden="true"></div>
+<div class="key"><span id="hits"></span><span id="misses"></span></div>
+</section>
+<section aria-live="polite">
+<h2>Karışıklık matrisi</h2>
+<table><thead><tr><th>Gerçek ↓</th><th>Normal tahmini</th><th>Sahte tahmini</th></tr></thead>
+<tbody><tr><th>Normal</th><td><span id="tn"></span><small>TN · Doğru</small></td><td class="wrong"><span id="fp"></span><small>FP · Yanlış alarm</small></td></tr>
+<tr><th>Sahte</th><td class="wrong"><span id="fn"></span><small>FN · Kaçan</small></td><td><span id="tp"></span><small>TP · Yakalanan</small></td></tr></tbody></table>
+<p id="readout"></p>
+<div class="metrics"><span>Doğruluk<b id="acc"></b></span><span>Kesinlik<b id="prec"></b></span><span>Duyarlılık<b id="rec"></b></span><span>F1<b id="f1"></b></span></div>
+</section></div>
+<div class="tune">
+<div><b>Dengeli modelin karar eşiği</b><p>Kaydırıcı dengeli modeli seçer. Skoru eşiğe eşit veya daha yüksek olan her işlem alarm üretir.</p></div>
+<div><div class="row"><output for="threshold" id="value"></output>
+<div><button data-level="50">0,50</button> <button data-level="80">0,80</button> <button data-level="100">1,00</button></div></div>
+<input id="threshold" aria-label="Dengeli modelin karar eşiği" type="range" min="0" max="100" step="1" value="50">
+<div class="scale"><span>0,00 · Daha çok alarm</span><span>1,00 · Daha az alarm</span></div></div></div>
+<footer><b>Veri kaynağı</b> &nbsp; dogruluk.py tarafından üretilen metrikler.csv ve esikler.csv &nbsp; · &nbsp; Her daire bir sahte işlemi temsil eder. &nbsp; · &nbsp; Alarm yoksa kesinlik 0 gösterilir.</footer>
+</main>
+<script>
+// Her ikili, testteki [doğru alarm, yanlış alarm] sayılarını içerir.
+const modeller = [[0, 0], [20, 3], [45, 410]];
+const tarama = [[50, 4950], [50, 2542], [50, 2101], [50, 1871], [50, 1687], [50, 1569], [50, 1477], [50, 1391], [50, 1322], [50, 1258], [50, 1208], [50, 1145], [50, 1100], [50, 1062], [50, 1030], [50, 994], [50, 958], [49, 918], [49, 888], [49, 864], [49, 831], [49, 810], [49, 786], [49, 769], [49, 749], [49, 738], [49, 712], [49, 699], [49, 684], [49, 670], [49, 657], [49, 640], [49, 628], [49, 619], [47, 602], [47, 596], [47, 585], [47, 563], [47, 551], [47, 539], [47, 526], [47, 512], [47, 500], [47, 491], [47, 480], [46, 465], [46, 456], [46, 442], [46, 429], [45, 420], [45, 410], [45, 404], [45, 388], [45, 380], [45, 371], [43, 365], [43, 360], [42, 355], [42, 346], [42, 337], [42, 331], [42, 322], [42, 316], [42, 314], [40, 308], [40, 299], [40, 290], [40, 279], [40, 271], [40, 263], [39, 258], [39, 248], [39, 242], [38, 235], [37, 226], [37, 220], [36, 213], [35, 203], [35, 198], [35, 188], [35, 180], [35, 172], [33, 165], [33, 160], [33, 155], [33, 145], [33, 133], [33, 128], [33, 120], [32, 107], [32, 96], [31, 83], [28, 74], [26, 66], [26, 62], [22, 60], [20, 49], [19, 36], [15, 29], [11, 16], [0, 0]];
+const el = id => document.getElementById(id);
+const sayi = n => n.toLocaleString("tr-TR");
+const yuzde = x => "%" + (100*x).toFixed(2).replace(".",",");
+const dugmeler = document.querySelectorAll("[data-model]");
+function goster(model, esik=50) {
+  const [tp,fp] = model===2 ? tarama[esik] : modeller[model];
+  const tn = 4950-fp, fn = 50-tp, alarm = tp+fp;
+  dugmeler.forEach((b,i)=>b.setAttribute("aria-pressed",i===model));
+  el("threshold").value = esik;
+  el("threshold").setAttribute("aria-valuetext", (esik/100).toFixed(2).replace(".",","));
+  el("value").textContent = model===2 ? (esik/100).toFixed(2).replace(".",",") : "Eşik deneyi";
+  for (const [id,n] of Object.entries({tn,fp,fn,tp,caught:tp})) el(id).textContent=sayi(n);
+  el("dots").innerHTML = "<i>✓</i>".repeat(tp) + '<i class="miss">×</i>'.repeat(fn);
+  el("hits").textContent="✓ "+tp+" yakalandı";
+  el("misses").textContent="× "+fn+" kaçtı";
+  el("acc").textContent = yuzde((tp+tn)/5000);
+  el("prec").textContent = yuzde(alarm ? tp/alarm : 0);
+  el("rec").textContent = yuzde(tp/50);
+  el("f1").textContent = yuzde(2*tp/(2*tp+fp+fn));
+  el("readout").textContent = alarm ? sayi(alarm)+" alarmın "+tp+" tanesi gerçek. İnceleme ekibine "+sayi(fp)+" yanlış alarm gidiyor." : "Model hiç alarm vermedi. Doğruluğu %99 olsa da 50 sahte işlemin tamamını kaçırdı.";
+}
+dugmeler.forEach((b,i)=>b.onclick=()=>goster(i));
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>goster(2,Number(b.dataset.level)));
+el("threshold").oninput=e=>goster(2,Number(e.target.value));
+el("reset").onclick=()=>goster(0);
+goster(location.hash==="#dengeli"?2:0);
+</script></body></html>
